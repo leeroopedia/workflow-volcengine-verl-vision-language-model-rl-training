@@ -1,0 +1,14 @@
+# SGLang rollout engine configuration for VLM GRPO training on Geo3K
+# Uses SGLang instead of vLLM for multimodal rollout generation.
+
+# Inherits from default.yaml — only overrides are listed here.
+
+actor_rollout_ref:
+  rollout:
+    name: sglang
+    tensor_model_parallel_size: 1
+    gpu_memory_utilization: 0.85
+    mode: async
+
+trainer:
+  experiment_name: qwen2_5_vl_7b_geo3k_sglang

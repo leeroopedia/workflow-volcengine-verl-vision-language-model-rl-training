@@ -1,0 +1,76 @@
+# Default configuration for VLM GRPO RL training
+# This config trains Qwen2.5-VL-7B on the Geo3K geometry dataset
+# using the GRPO algorithm with vLLM rollout engine.
+
+# === Algorithm ===
+algorithm:
+  adv_estimator: grpo             # GRPO: critic-free advantage estimation
+  use_kl_in_reward: false         # KL penalty applied via actor loss instead
+  norm_adv_by_std_in_grpo: true   # Normalize advantages by group std
+
+# === Data ===
+data:
+  train_files: ~/data/geo3k/train.parquet
+  val_files: ~/data/geo3k/test.parquet
+  train_batch_size: 512
+  max_prompt_length: 1024
+  max_response_length: 2048
+  filter_overlong_prompts: true
+  truncation: error
+  image_key: images               # Parquet column containing image data
+
+# === Actor / Rollout / Reference ===
+actor_rollout_ref:
+  model:
+    path: Qwen/Qwen2.5-VL-7B-Instruct
+    use_remove_padding: true      # Critical for VLM efficiency
+    use_fused_kernels: true       # Fused attention/MLP kernels
+    enable_gradient_checkpointing: true
+
+    # LoRA settings (set lora_rank > 0 to enable)
+    lora_rank: 0
+    lora_alpha: 32
+    target_modules: all-linear
+    exclude_modules: ".*visual.*"  # Keep vision encoder out of LoRA
+
+  actor:
+    optim:
+      lr: 1e-6
+    ppo_mini_batch_size: 128
+    ppo_micro_batch_size_per_gpu: 10
+    use_kl_loss: true
+    kl_loss_coef: 0.01            # Higher for VLM stability
+    kl_loss_type: low_var_kl
+    entropy_coeff: 0
+    freeze_vision_tower: false    # Set true to freeze vision encoder
+    fsdp_config:
+      param_offload: false
+      optimizer_offload: false
+
+  rollout:
+    name: vllm                    # "vllm" or "sglang"
+    tensor_model_parallel_size: 2
+    gpu_memory_utilization: 0.6
+    n: 5                          # GRPO group size (responses per prompt)
+    log_prob_micro_batch_size_per_gpu: 20
+    enable_chunked_prefill: false
+    enforce_eager: false
+    free_cache_engine: true
+
+  ref:
+    log_prob_micro_batch_size_per_gpu: 20
+    fsdp_config:
+      param_offload: true
+
+# === Trainer ===
+trainer:
+  critic_warmup: 0
+  logger: '["console", "wandb"]'
+  project_name: verl_vlm_grpo
+  experiment_name: qwen2_5_vl_7b_geo3k
+  n_gpus_per_node: 8
+  nnodes: 1
+  save_freq: 20
+  test_freq: 5
+  total_epochs: 15
+  default_local_dir: ./checkpoints

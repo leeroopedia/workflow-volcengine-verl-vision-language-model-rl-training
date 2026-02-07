@@ -1,0 +1,35 @@
+# Core RL training framework
+verl>=0.3.0
+
+# Deep learning
+torch>=2.1.0
+transformers>=4.45.0
+
+# Distributed computing
+ray>=2.10.0
+
+# Inference engines (install one)
+# vllm>=0.6.0          # For vLLM-based rollout
+# sglang>=0.3.0        # For SGLang-based rollout
+
+# Data processing
+datasets>=2.14.0
+pandas>=1.5.0
+pyarrow>=12.0.0
+Pillow>=9.0.0
+
+# Configuration
+hydra-core>=1.3.0
+omegaconf>=2.3.0
+
+# VLM-specific
+qwen-vl-utils>=0.0.2
+
+# LoRA / Parameter-efficient fine-tuning (optional)
+peft>=0.7.0
+
+# Experiment tracking (optional)
+wandb>=0.15.0
+
+# YAML config
+pyyaml>=6.0

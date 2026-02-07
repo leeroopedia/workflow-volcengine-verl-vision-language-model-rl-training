@@ -1,0 +1,12 @@
+# Frozen vision encoder configuration for VLM GRPO training on Geo3K
+# Freezes the vision tower to reduce memory and prevent
+# catastrophic forgetting of visual features.
+
+# Inherits from default.yaml — only overrides are listed here.
+
+actor_rollout_ref:
+  actor:
+    freeze_vision_tower: true
+
+trainer:
+  experiment_name: qwen2_5_vl_7b_geo3k_freeze_vision

@@ -1,0 +1,22 @@
+# LoRA configuration for VLM GRPO training on Geo3K
+# Uses parameter-efficient fine-tuning with LoRA adapters
+# applied only to language model layers (vision encoder excluded).
+
+# Inherits from default.yaml — only overrides are listed here.
+
+actor_rollout_ref:
+  model:
+    lora_rank: 64
+    lora_alpha: 32
+    target_modules: all-linear
+    exclude_modules: ".*visual.*"  # Exclude vision encoder from LoRA
+
+  actor:
+    optim:
+      lr: 3e-6                    # Higher LR for LoRA training
+
+  rollout:
+    free_cache_engine: false      # LoRA needs persistent cache
+
+trainer:
+  experiment_name: qwen2_5_vl_7b_geo3k_lora
